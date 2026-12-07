@@ -48,7 +48,7 @@
       <h1>Click anywhere.</h1>
       <p>
         The whole page ripples from where you click: this text, the card below and even the fixed
-        header. Right-click works too.
+        header. Right-click ripples too, and still opens the normal menu.
       </p>
       <div class="card">A coloured card, so you can see it bend.</div>
       <label>Strength <input id="strength" type="range" min="10" max="140" value="60" /></label>
@@ -65,7 +65,6 @@
       const value = (id) => Number(document.getElementById(id).value);
       const go = (e) => {
         if (e.target.closest('input')) return;
-        if (e.type === 'contextmenu') e.preventDefault();
         ripple(e.clientX, e.clientY, { strength: value('strength'), rings: value('rings') });
       };
       document.addEventListener('click', go);
