@@ -69,8 +69,11 @@ are no libraries to load.
 
 ## Notes
 
-- Works in Chromium (Chrome, Edge) and Firefox (Firefox ignores filters on `<html>`, so there each top-level element of `<body>` is filtered instead; the page background itself stays still). Safari's
-  support for `feImage` in CSS filters is patchy, so test there before relying on it.
+- Browsers:
+  - Chromium (Chrome, Edge): full support.
+  - Firefox: ignores filters on `<html>`, so each top-level element of `<body>` is filtered
+    instead; the page background itself stays still.
+  - Safari: support for `feImage` in CSS filters is patchy, so test there before relying on it.
 - If your site has a Content Security Policy, the wave map is a `data:` image, so `img-src`
   needs `data:`. The filter is set as an inline style, so `style-src` needs `'unsafe-inline'`
   (or set the filter from a stylesheet class instead).
@@ -79,4 +82,4 @@ are no libraries to load.
 
 ## Licence
 
-MIT. See `LICENSE`. Made by [SNW Labs](https://snw.com.au).
+MIT. See `LICENSE`. Made by [SNW Labs](https://snw.com.au), with assistance from @bellidux-dev
