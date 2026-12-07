@@ -69,7 +69,7 @@ are no libraries to load.
 
 ## Notes
 
-- Built and tested in Chromium (Chrome, Edge). SVG filters on HTML also work in Firefox; Safari's
+- Works in Chromium (Chrome, Edge) and Firefox (Firefox ignores filters on `<html>`, so there each top-level element of `<body>` is filtered instead; the page background itself stays still). Safari's
   support for `feImage` in CSS filters is patchy, so test there before relying on it.
 - If your site has a Content Security Policy, the wave map is a `data:` image, so `img-src`
   needs `data:`. The filter is set as an inline style, so `style-src` needs `'unsafe-inline'`

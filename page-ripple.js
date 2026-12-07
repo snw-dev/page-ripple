@@ -6,7 +6,8 @@
  * SVG feDisplacementMap filter. Each frame the wave grows outward from the click point and its
  * strength fades to zero. The filter goes on <html> by default: the root element is the one
  * place a CSS filter does not turn position:fixed children (sticky headers) relative, so the
- * whole page, fixed bits included, ripples together.
+ * whole page, fixed bits included, ripples together. Firefox ignores filters on <html>, so there
+ * each top-level element of <body> gets its own copy of the filter instead.
  */
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -60,23 +61,46 @@ function waveMap(rings) {
   return url;
 }
 
-function filterEl() {
+function svgEl() {
   if (svg && svg.isConnected) return svg;
   svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('width', '0');
   svg.setAttribute('height', '0');
   svg.style.position = 'absolute';
-  // A neutral grey flood under the wave image keeps everything outside the wave still.
-  svg.innerHTML = `<filter id="${FILTER_ID}" x="0" y="0" width="100%" height="100%"
-      filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-    <feFlood flood-color="rgb(128,128,128)" result="flat"/>
-    <feImage result="wave" preserveAspectRatio="none"/>
-    <feMerge result="map"><feMergeNode in="flat"/><feMergeNode in="wave"/></feMerge>
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>`;
   document.body.append(svg);
   return svg;
+}
+
+/** The i-th ripple filter (one per filtered element), created on first use. */
+function filterFor(i) {
+  const id = i ? `${FILTER_ID}-${i}` : FILTER_ID;
+  let f = svgEl().querySelector(`#${id}`);
+  if (!f) {
+    // A neutral grey flood under the wave image keeps everything outside the wave still.
+    svg.insertAdjacentHTML(
+      'beforeend',
+      `<filter id="${id}" x="0" y="0" width="100%" height="100%"
+        filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+        <feFlood flood-color="rgb(128,128,128)" result="flat"/>
+        <feImage result="wave" preserveAspectRatio="none"/>
+        <feMerge result="map"><feMergeNode in="flat"/><feMergeNode in="wave"/></feMerge>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>`,
+    );
+    f = svg.lastElementChild;
+  }
+  return { id, img: f.querySelector('feImage'), disp: f.querySelector('feDisplacementMap') };
+}
+
+// Firefox doesn't apply SVG filters to the root <html> element, so there we filter each
+// top-level element of <body> instead (fixed ones like headers stay put either way).
+const rootFilterWorks = () => !/firefox/i.test(navigator.userAgent);
+
+let active = [];
+function restore() {
+  for (const a of active) a.el.style.filter = a.previous;
+  active = [];
 }
 
 /**
@@ -93,30 +117,42 @@ export function ripple(x, y, options = {}) {
   if (o.reducedMotion === 'respect' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return Promise.resolve();
   }
+  restore();
   const root = document.documentElement;
-  const target = o.target || root;
-  const f = filterEl();
-  const img = f.querySelector('feImage');
-  const disp = f.querySelector('feDisplacementMap');
-  img.setAttribute('href', waveMap(o.rings));
-
-  // Filter user space starts at the target's top-left; for <html> that's the document origin.
-  let cx = x;
-  let cy = y;
-  if (target === root) {
-    cx += scrollX;
-    cy += scrollY;
-  } else {
-    const box = target.getBoundingClientRect();
-    cx -= box.left;
-    cy -= box.top;
+  svgEl();
+  let targets;
+  if (o.target && o.target !== root) targets = [o.target];
+  else if (rootFilterWorks()) targets = [root];
+  else {
+    targets = [...document.body.children].filter(
+      (el) => el !== svg && !/^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(el.tagName) && el.getClientRects().length,
+    );
   }
+
+  // Each filter's user space starts at its element's top-left; for <html> that's the document
+  // origin, so add the scroll offset.
+  const map = waveMap(o.rings);
+  const parts = targets.map((el, i) => {
+    const f = filterFor(i);
+    f.img.setAttribute('href', map);
+    let cx = x;
+    let cy = y;
+    if (el === root) {
+      cx += scrollX;
+      cy += scrollY;
+    } else {
+      const box = el.getBoundingClientRect();
+      cx -= box.left;
+      cy -= box.top;
+    }
+    active.push({ el, previous: el.style.filter });
+    el.style.filter = `url(#${f.id})`;
+    return { ...f, cx, cy };
+  });
 
   const reach = Math.hypot(innerWidth, innerHeight) * 1.3;
   const start = performance.now();
   const id = ++running;
-  const previous = target.style.filter;
-  target.style.filter = `url(#${FILTER_ID})`;
 
   return new Promise((resolve) => {
     const step = (now) => {
@@ -126,15 +162,18 @@ export function ripple(x, y, options = {}) {
       }
       const p = Math.min(1, (now - start) / o.duration);
       const r = Math.max(1, reach * (1 - Math.pow(1 - p, 2)));
-      img.setAttribute('x', String(cx - r));
-      img.setAttribute('y', String(cy - r));
-      img.setAttribute('width', String(r * 2));
-      img.setAttribute('height', String(r * 2));
-      disp.setAttribute('scale', String(o.strength * Math.pow(1 - p, 1.5)));
+      const scale = String(o.strength * Math.pow(1 - p, 1.5));
+      for (const part of parts) {
+        part.img.setAttribute('x', String(part.cx - r));
+        part.img.setAttribute('y', String(part.cy - r));
+        part.img.setAttribute('width', String(r * 2));
+        part.img.setAttribute('height', String(r * 2));
+        part.disp.setAttribute('scale', scale);
+      }
       if (p < 1) {
         requestAnimationFrame(step);
       } else {
-        target.style.filter = previous;
+        restore();
         resolve();
       }
     };
