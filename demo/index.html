@@ -30,8 +30,9 @@
         background: #fff;
         border-bottom: 1px solid #e4e4e7;
       }
-      header strong {
+      header a:first-child {
         margin-right: auto;
+        letter-spacing: 0.04em;
       }
       header a {
         color: inherit;
@@ -109,10 +110,13 @@
   </head>
   <body>
     <header>
-      <strong>Acme Studio</strong>
-      <a href="#">Work</a>
-      <a href="#">About</a>
-      <a class="cta" href="#">Get in touch</a>
+      <a href="https://snw.com.au/"><strong>SNW LABS</strong></a>
+      <a href="https://snw.com.au/">Home</a>
+      <a href="https://snw.com.au/work">Work</a>
+      <a href="https://snw.com.au/about">About</a>
+      <a href="https://snw.com.au/demos">Demos</a>
+      <a href="https://snw.com.au/contact">Contact</a>
+      <a class="cta" href="https://snw.com.au/contact?topic=web">Start a project</a>
     </header>
 
     <main>
@@ -166,7 +170,7 @@
       const value = (id) => Number(document.getElementById(id).value);
       const go = (e) => {
         if (e.target.closest('input, label')) return;
-        if (e.type === 'click' && e.target.closest('a')) e.preventDefault();
+        if (e.target.closest('a')) return; // nav links go to snw.com.au
         // The demo always plays, even with "reduce motion" / Windows animation effects off.
         // On a real site, consider leaving the default ('respect').
         ripple(e.clientX, e.clientY, {
