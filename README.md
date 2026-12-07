@@ -82,4 +82,4 @@ are no libraries to load.
 
 ## Licence
 
-MIT. See `LICENSE`. Made by [SNW Labs](https://snw.com.au).
+MIT. See `LICENSE`. Made by [SNW Labs](https://snw.com.au), with assistance from @bellidux-dev
