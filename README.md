@@ -52,12 +52,18 @@ the one in progress.
 
 ## How it works
 
-1. A radial "wave" image is drawn once on a canvas: its red and green channels say how far to
-   push each pixel outwards (128 means "don't move").
-2. That image feeds an SVG `feDisplacementMap` filter, applied with CSS `filter: url(#...)`.
-3. Each animation frame the wave image grows outward from the click point and the displacement
-   strength fades to zero.
-4. The filter goes on `<html>`. The root element is the one place a CSS filter doesn't make
+It's custom code, not three.js or WebGL. It uses two things every browser already has, so there
+are no libraries to load.
+
+1. **A wave picture.** One small (256×256) image of rings is painted once on a hidden canvas.
+   Each pixel's red and green values say which way and how far to nudge the page at that spot;
+   grey (128) means "stay put".
+2. **A built-in SVG filter.** `feDisplacementMap` shifts every pixel of the page according to
+   that picture. It's applied with CSS `filter: url(#...)`.
+3. **Animation.** About 60 times a second the wave grows outward from the click point while the
+   strength fades. After about a second it reaches zero and the filter is removed.
+4. **Whole page.** The filter goes on `<html>`, so text, images, canvases and WebGL scenes all
+   bend together. The root element is the one place a CSS filter doesn't make
    `position: fixed` children (sticky headers, overlays) scroll with the page, so they ripple in
    place along with everything else.
 
