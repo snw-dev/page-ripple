@@ -1,0 +1,24 @@
+{
+  "name": "page-ripple",
+  "version": "1.0.0",
+  "description": "Make the whole page ripple like water from any point. One small file, no dependencies.",
+  "type": "module",
+  "main": "page-ripple.js",
+  "module": "page-ripple.js",
+  "types": "page-ripple.d.ts",
+  "files": [
+    "page-ripple.js",
+    "page-ripple.d.ts"
+  ],
+  "keywords": [
+    "ripple",
+    "water",
+    "effect",
+    "svg-filter",
+    "displacement",
+    "animation"
+  ],
+  "homepage": "https://snw.com.au/demos/ripple",
+  "author": "SNW Labs (https://snw.com.au)",
+  "license": "MIT"
+}
