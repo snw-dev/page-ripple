@@ -8,6 +8,7 @@
   "types": "page-ripple.d.ts",
   "files": [
     "page-ripple.js",
+    "page-ripple.global.js",
     "page-ripple.d.ts"
   ],
   "keywords": [
@@ -20,5 +21,8 @@
   ],
   "homepage": "https://snw.com.au/demos/ripple",
   "author": "SNW Labs (https://snw.com.au)",
-  "license": "MIT"
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs"
+  }
 }

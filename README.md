@@ -3,7 +3,7 @@
 Make the **whole page** ripple like water, from any point: the header, text, images, canvases,
 everything. One small file, no dependencies, MIT licence.
 
-**Live demo:** https://snw.com.au/demos/ripple (or open `demo/index.html` locally).
+**Live demo:** https://snw.com.au/demos/ripple (or just open `demo/index.html` in your browser).
 
 ## Use it
 
@@ -22,14 +22,17 @@ attachRipple({ on: 'contextmenu', preventDefault: true });
 button.addEventListener('click', (e) => ripple(e.clientX, e.clientY, { strength: 80 }));
 ```
 
-Plain `<script>` with no build step:
+Plain `<script>`, no modules or server needed (works from `file://` too):
 
 ```html
-<script type="module">
-  import { attachRipple } from './page-ripple.js';
-  attachRipple();
+<script src="page-ripple.global.js"></script>
+<script>
+  PageRipple.attachRipple();
 </script>
 ```
+
+`page-ripple.global.js` is generated from `page-ripple.js` with `node build.mjs`; edit the
+module and rebuild, never the global file.
 
 ## Options
 

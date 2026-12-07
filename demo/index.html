@@ -57,8 +57,11 @@
       <p style="height: 120vh"></p>
       <p>The end.</p>
     </main>
-    <script type="module">
-      import { ripple } from '../page-ripple.js';
+    <!-- Plain script so this demo works straight from disk (file://). With a bundler or a
+         server, use the ES module instead: import { ripple } from './page-ripple.js' -->
+    <script src="../page-ripple.global.js"></script>
+    <script>
+      const { ripple } = window.PageRipple;
       const value = (id) => Number(document.getElementById(id).value);
       const go = (e) => {
         if (e.target.closest('input')) return;
